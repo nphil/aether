@@ -1,0 +1,89 @@
+#version 450
+layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+
+layout(push_constant) uniform Push {
+    int width;      // 256
+    int height;     // 192
+    int hrWidth;    // 512
+    int hrHeight;   // 384
+    float dx;
+    float dy;
+    int mfsrEnabled;
+    int resetAccum;
+} pc;
+
+layout(std430, binding = 0) readonly buffer TempIn {
+    float tempIn[];
+};
+
+layout(std430, binding = 1) buffer AccumState {
+    vec2 accum[]; // x = weighted sum, y = weight sum
+};
+
+layout(std430, binding = 2) writeonly buffer HrOut {
+    float hrTemp[];
+};
+
+void main() {
+    int hx = int(gl_GlobalInvocationID.x);
+    int hy = int(gl_GlobalInvocationID.y);
+    if (hx >= pc.hrWidth || hy >= pc.hrHeight) return;
+
+    int hIdx = hy * pc.hrWidth + hx;
+    float fx = float(hx) * 0.5 + pc.dx;
+    float fy = float(hy) * 0.5 + pc.dy;
+    float clampedX = clamp(fx, 0.0, float(pc.width - 1));
+    float clampedY = clamp(fy, 0.0, float(pc.height - 1));
+
+    if (pc.mfsrEnabled == 0) {
+        int x0 = int(floor(clampedX));
+        int y0 = int(floor(clampedY));
+        int x1 = min(pc.width - 1, x0 + 1);
+        int y1 = min(pc.height - 1, y0 + 1);
+        float tx = clampedX - float(x0);
+        float ty = clampedY - float(y0);
+        float v00 = tempIn[y0 * pc.width + x0];
+        float v10 = tempIn[y0 * pc.width + x1];
+        float v01 = tempIn[y1 * pc.width + x0];
+        float v11 = tempIn[y1 * pc.width + x1];
+        float val = mix(mix(v00, v10, tx), mix(v01, v11, tx), ty);
+        accum[hIdx] = vec2(val, 1.0);
+        hrTemp[hIdx] = val;
+        return;
+    }
+
+    int cx = int(round(clampedX));
+    int cy = int(round(clampedY));
+    float sumW = 0.0;
+    float sumV = 0.0;
+    for (int oy = -1; oy <= 1; ++oy) {
+        int sy = clamp(cy + oy, 0, pc.height - 1);
+        float ddy = (float(sy) - pc.dy) * 2.0 - float(hy);
+        for (int ox = -1; ox <= 1; ++ox) {
+            int sx = clamp(cx + ox, 0, pc.width - 1);
+            float ddx = (float(sx) - pc.dx) * 2.0 - float(hx);
+            float dist2 = ddx * ddx + ddy * ddy;
+            float w = exp(-2.2 * dist2);
+            sumV += w * tempIn[sy * pc.width + sx];
+            sumW += w;
+        }
+    }
+    float curSample = (sumW > 1e-5) ? (sumV / sumW) : tempIn[cy * pc.width + cx];
+
+    if (pc.resetAccum != 0) {
+        accum[hIdx] = vec2(curSample, 1.0);
+        hrTemp[hIdx] = curSample;
+        return;
+    }
+
+    vec2 prev = accum[hIdx];
+    float prevMean = (prev.y > 1e-4) ? (prev.x / prev.y) : curSample;
+    float err = abs(curSample - prevMean);
+    // Huber-gated exponential rolloff: cuts ghosting immediately on fast scene motion
+    float decay = (err > 0.45) ? 0.35 : 0.74;
+    float newSampleW = (err > 0.45) ? 0.85 : 0.34;
+    vec2 next = vec2(prev.x * decay + curSample * newSampleW,
+                     prev.y * decay + newSampleW);
+    accum[hIdx] = next;
+    hrTemp[hIdx] = next.x / max(1e-4, next.y);
+}

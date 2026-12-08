@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Abstract luminous thermal aperture & concentric wave mark (zero text; safe under any rename). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer thermal ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,22 A32,32 0 1,1 53.99,22 Z"
+        android:strokeWidth="3.5">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="22"
+                android:startY="22"
+                android:endX="86"
+                android:endY="86"
+                android:startColor="#FF8C42"
+                android:centerColor="#E04F6E"
+                android:endColor="#9B8CFF" />
+        </aapt:attr>
+    </path>
+
+    <!-- Mid precision reticle ticks -->
+    <path
+        android:fillColor="#FFD180"
+        android:pathData="M52.5,16h3v9h-3z M52.5,83h3v9h-3z M16,52.5h9v3h-9z M83,52.5h9v3h-9z" />
+
+    <!-- Rotated precision prism diamond -->
+    <path
+        android:fillColor="#1AFFFFFF"
+        android:pathData="M54,32 L76,54 L54,76 L32,54 Z"
+        android:strokeWidth="3.2">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="32"
+                android:startY="32"
+                android:endX="76"
+                android:endY="76"
+                android:startColor="#FFE082"
+                android:endColor="#FF7043" />
+        </aapt:attr>
+    </path>
+
+    <!-- Core incandescent thermal focal core -->
+    <path android:pathData="M54,42.5 A11.5,11.5 0 1,1 53.99,42.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="52"
+                android:centerY="51"
+                android:gradientRadius="14"
+                android:startColor="#FFF8E1"
+                android:centerColor="#FFB347"
+                android:endColor="#FF5252" />
+        </aapt:attr>
+    </path>
+</vector>

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "platform": "android",
+  "mode": "Operate",
+  "brandRef": "brand/brand.properties",
+  "bezelColor": "#07080A",
+  "defaultTheme": {
+    "id": "obsidian",
+    "mode": "dark",
+    "dark": {
+      "background": "#0E1116",
+      "primary": "#FF9852",
+      "secondary": "#6EC8FF",
+      "tertiary": "#E5C07B"
+    },
+    "light": {
+      "background": "#F4F6F9",
+      "primary": "#C24D0E",
+      "secondary": "#0E639C",
+      "tertiary": "#8C5A00"
+    }
+  },
+  "customPaletteCount": 20,
+  "customSchemeCount": 40,
+  "materialYouSupported": true,
+  "typography": {
+    "numericFeatureSetting": "tnum",
+    "scaleMaxVerified": 1.3
+  },
+  "shapes": {
+    "extraSmallDp": 6,
+    "smallDp": 10,
+    "mediumDp": 14,
+    "largeDp": 20,
+    "extraLargeDp": 28
+  },
+  "touchTargetMinDp": 48,
+  "viewfinderAspectRatio": "4:3"
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xposed_description">Optional root/LSPosed integration: zero-tap USB-C camera attach, 120/144 Hz refresh unlock on HyperOS, and RT stream helpers</string>
+    <string-array name="xposed_scope">
+        <item>android</item>
+        <item>com.android.systemui</item>
+        <item>com.miui.powerkeeper</item>
+    </string-array>
+</resources>
